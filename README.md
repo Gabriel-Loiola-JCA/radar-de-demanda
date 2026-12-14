@@ -7,3 +7,4 @@ Shows, festivais, feriados, provas e jogos da agenda futura, com a previsão do 
 - O HELIOS lê `data/eventos.json` e abre esta página na aba Demanda (`?embed=1&tema=escuro|claro&dia=AAAA-MM-DD&praca=Cidade`).
 - Tempo: Open-Meteo (previsão de 14 dias, atualizada a cada 30 min, e registro histórico).
 - Abas: Visão geral, Demanda (calendário e destaques), Previsão (uma praça por vez) e Agenda.
+- Programações locais de uma mesma ocasião nacional aparecem na ficha do evento, com datas e fontes por praça.

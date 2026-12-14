@@ -286,6 +286,9 @@ html.embed .mod-head { top: 16px; }
 .spot { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .card { --mx: 50%; --my: 50%; position: relative; isolation: isolate; overflow: hidden; height: 236px; padding: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--card-solid); color: #fff; text-align: left; transition: transform .45s var(--ease), border-color .3s; }
 .card img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; filter: saturate(.85); transform: scale(1.01); transition: transform 1.2s var(--ease); animation: fade .8s ease both; }
+.card .card-pair { position: absolute; inset: 0; z-index: -2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; }
+.card .card-pair img { position: static; min-width: 0; }
+.card .in small { display: block; margin-top: 3px; color: rgba(255, 255, 255, .85); font-size: 11px; }
 .card::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(240px circle at var(--mx) var(--my), rgba(255, 255, 255, .1), transparent 60%), linear-gradient(180deg, rgba(0, 0, 0, .05) 25%, rgba(0, 0, 0, .86)); }
 .card:hover { transform: translateY(-3px); border-color: var(--accent-line); }
 .card:hover img { transform: scale(1.06); }
@@ -475,6 +478,9 @@ html.embed .mod-head { top: 16px; }
 .det.on { opacity: 1; transform: none; pointer-events: auto; }
 .det .media { position: relative; flex: none; aspect-ratio: 16 / 9; background: var(--panel-2); overflow: hidden; }
 .det .media img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; animation: fade .8s ease both; }
+.det .media figure { position: relative; margin: 0; width: 100%; height: 100%; min-width: 0; overflow: hidden; }
+.det .media-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.det .media-pair .credit { max-width: calc(100% - 42px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .det .media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--card-solid) 92%, transparent)); }
 .det .media.plain { aspect-ratio: auto; height: 64px; background: none; }
 .det .media.plain::after { display: none; }
@@ -528,6 +534,14 @@ html.embed .mod-head { top: 16px; }
 .kv { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 9px 14px; margin: 0; font-size: 13px; }
 .kv dt { color: var(--muted); }
 .kv dd { margin: 0; color: var(--white); }
+.city-schedule { margin-top: 18px; }
+.city-schedule h3 { margin: 0 0 8px; color: var(--white); font-size: 14px; }
+.city-schedule article { padding: 12px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 12px; }
+.city-schedule article.featured { border-color: var(--accent-line); background: var(--accent-soft); }
+.city-schedule .schedule-head { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.city-schedule strong, .city-schedule b { color: var(--white); }
+.city-schedule small { color: var(--muted); }
+.city-schedule p { margin: 3px 0; }
 .pane a { color: var(--white); text-underline-offset: 3px; }
 .same { display: grid; gap: 2px; }
 .same button { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 6px 10px 6px 6px; border: 0; border-radius: 999px; background: none; color: inherit; text-align: left; transition: background .25s; }
@@ -947,7 +961,7 @@ const HI = 75;
 const level = (i) => (i >= 85 ? 'muito alta' : i >= 70 ? 'alta' : i >= 45 ? 'média' : 'baixa');
 const px = (i) => `<span class="px${i >= HI ? ' hi' : ''}" title="Pressão de demanda ${level(i)}">${i}</span>`;
 const initials = (n) => n.replace(/[^A-Za-zÀ-ÿ0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length > 2 || /^[A-Z0-9]+$/.test(w)).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '•';
-const place = (e) => (e.p === 'Multi' ? 'Várias praças' : e.p);
+const place = (e) => e.programacao && e.p === 'Nacional' ? 'Impacto nacional' : e.p === 'Multi' ? 'Várias praças' : e.p;
 const thumb = (e, cls = 'av') => (e.img ? `<img class="${cls}" src="${esc(e.img.t)}" alt="" loading="lazy" decoding="async">` : `<span class="${cls} mono">${esc(initials(e.n))}</span>`);
 
 /* ---------- estado e eventos ---------- */
@@ -963,7 +977,16 @@ let DATA = { eventos: [], categorias: {} };
 let activeEvents = [];
 const EV = () => activeEvents;
 const end = (e) => e.d2 || e.d;
-const onDay = (e, d) => e.d <= d && end(e) >= d;
+const schedule = (e) => e.programacao || [];
+const featured = (e) => schedule(e).find((item) => item.destaque && item.img);
+const specificPlaces = (e) => e.programacao ? [...new Set(schedule(e).map((item) => item.p))]
+  : e.p === 'Nacional' || e.p === 'Multi' ? [] : [e.p];
+const periods = (e, city = st.place) => [e, ...schedule(e).filter((item) => !city || item.p === city)];
+const overlaps = (e, from, to, city = st.place) => periods(e, city).some((item) => item.d <= to && end(item) >= from);
+const onDay = (e, d, city = st.place) => overlaps(e, d, d, city);
+const dayPressure = (e, d) => Math.max(0, ...periods(e).filter((item) => item.d <= d && end(item) >= d).map((item) => item.i));
+const nextDate = (e, from) => periods(e).filter((item) => end(item) >= from)
+  .reduce((first, item) => Math.min(first, asDate(item.d < from ? from : item.d)), Infinity);
 const placeOk = (e) => !st.place || e.p === st.place || e.p === 'Nacional' || e.p === 'Multi';
 const catOk = (e) => !st.cat || e.c === st.cat;
 const ok = (e) => placeOk(e) && catOk(e);
@@ -973,27 +996,32 @@ const idOf = (e) => { if (!ids.has(e)) { const id = String(ids.size); ids.set(e,
 
 let dayIdx = new Map();
 function buildIndex() {
-  activeEvents = DATA.eventos.filter((e) => end(e) >= TODAY);
+  activeEvents = DATA.eventos.filter((e) => periods(e, '').some((item) => end(item) >= TODAY));
   dayIdx = new Map();
   for (const e of EV()) {
     if (!ok(e)) continue;
-    for (let d = e.d, n = 0; d <= end(e) && n < 400; d = addDays(d, 1), n++) {
+    const days = new Set();
+    for (const item of periods(e)) {
+      const first = item.d < TODAY ? TODAY : item.d;
+      for (let d = first, n = 0; d <= end(item) && n < 400; d = addDays(d, 1), n++) days.add(d);
+    }
+    for (const d of days) {
       if (!dayIdx.has(d)) dayIdx.set(d, []);
       dayIdx.get(d).push(e);
     }
   }
-  dayIdx.forEach((list) => list.sort((a, b) => b.i - a.i));
+  dayIdx.forEach((list, d) => list.sort((a, b) => dayPressure(b, d) - dayPressure(a, d)));
 }
 const evOn = (d) => dayIdx.get(d) || [];
-const peakOn = (d) => { const l = evOn(d); return l.length ? l[0].i : 0; };
+const peakOn = (d) => { const l = evOn(d); return l.length ? dayPressure(l[0], d) : 0; };
 function inWindow(e) {
   if (st.w === 'dia') return onDay(e, st.day);
   if (st.w === 'hoje') return onDay(e, TODAY);
-  if (st.w === 'tudo') return true;
-  return e.d <= addDays(TODAY, Number(st.w) - 1);
+  if (st.w === 'tudo') return Number.isFinite(nextDate(e, TODAY));
+  return overlaps(e, TODAY, addDays(TODAY, Number(st.w) - 1));
 }
 const whenText = () => (st.w === 'dia' ? label(st.day) : st.w === 'hoje' ? 'hoje' : st.w === 'tudo' ? 'na agenda' : `nos próximos ${st.w} dias`);
-const upcoming = (days) => EV().filter((e) => end(e) >= TODAY && e.d <= addDays(TODAY, days - 1) && ok(e));
+const upcoming = (days) => EV().filter((e) => overlaps(e, TODAY, addDays(TODAY, days - 1)) && ok(e));
 const nextEvent = () => EV().filter((e) => e.d > TODAY && ok(e)).sort((a, b) => a.d.localeCompare(b.d) || b.i - a.i)[0];
 function countUp(el, to) {
   if (!el) return;
@@ -1013,7 +1041,7 @@ function windows() {
   const out = [];
   let cur = null;
   for (let k = 0; k < 220; k++) {
-    const d = addDays(TODAY, k), evs = evOn(d), peak = evs.length ? evs[0].i : 0;
+    const d = addDays(TODAY, k), evs = evOn(d), peak = evs.length ? dayPressure(evs[0], d) : 0;
     if (peak >= HI) { if (!cur) cur = { from: d, to: d, peak, names: new Set() }; cur.to = d; cur.peak = Math.max(cur.peak, peak); evs.filter((e) => e.i >= 60).slice(0, 3).forEach((e) => cur.names.add(e.n.split(' · ')[0].split(' (')[0])); }
     else if (cur) { out.push(cur); cur = null; }
   }
@@ -1093,7 +1121,7 @@ async function geocode(c) {
 }
 function wxCities() {
   const n = {};
-  EV().forEach((e) => { if (e.p !== 'Nacional' && e.p !== 'Multi') n[e.p] = (n[e.p] || 0) + 1; });
+  EV().forEach((e) => specificPlaces(e).forEach((city) => { n[city] = (n[city] || 0) + 1; }));
   return Object.keys(n).sort((a, b) => n[b] - n[a] || a.localeCompare(b, 'pt-BR'));
 }
 const wxCityList = () => wxCities().filter(hasCity);
@@ -1425,7 +1453,7 @@ function paintReceipt() {
 
 /* ---------- Sentinela ---------- */
 const sentinel = { slides: [], active: 0, timer: 0, playing: !reduced() };
-const pressureSeries = (n) => Array.from({ length: n }, (_, k) => { const d = addDays(TODAY, k), evs = evOn(d); return { d, n: evs.length, p: evs.length ? evs[0].i : 0, top: evs[0] }; });
+const pressureSeries = (n) => Array.from({ length: n }, (_, k) => { const d = addDays(TODAY, k), evs = evOn(d); return { d, n: evs.length, p: evs.length ? dayPressure(evs[0], d) : 0, top: evs[0] }; });
 function buildSlides() {
   const out = [];
   const today = evOn(TODAY), next = nextEvent();
@@ -1662,7 +1690,7 @@ function paintKpis() {
   const k = (lbl, v, unit, d, cls = '', num = false, go = '') => `<div class="kpi ${cls}${go ? ' jump' : ''}"${go ? ` data-go="${go}" role="button" tabindex="0" title="Ver quais são"` : ''}><p class="eyebrow">${esc(lbl)}</p><div class="v"${num ? ` data-n="${esc(v)}"` : ''} title="${esc(v)}">${num ? '0' : esc(v)}${unit ? `<small>${esc(unit)}</small>` : ''}</div><div class="d" title="${esc(d)}">${esc(d)}</div></div>`;
   const html = [
     k('Próximos 7 dias', week.length, week.length === 1 ? 'evento' : 'eventos', `${week.filter((e) => e.i >= HI).length} com pressão alta · ver quais`, '', true, '7'),
-    k('Próximos 30 dias', month.length, month.length === 1 ? 'evento' : 'eventos', `${plural(new Set(month.map((e) => e.p).filter((p) => p !== 'Nacional' && p !== 'Multi')).size, 'praça', 'praças')} com evento · ver quais`, '', true, '30'),
+    k('Próximos 30 dias', month.length, month.length === 1 ? 'evento' : 'eventos', `${plural(new Set(month.flatMap(specificPlaces)).size, 'praça', 'praças')} com evento · ver quais`, '', true, '30'),
     k('Próximo pico', peak ? short(peak.from) : '—', '', peak ? [...peak.names][0] || '' : 'sem pico à vista'),
     k('Praça em alta', topP ? topP.label : '—', '', `pressão somada · 90 dias${st.place ? ' · entre todas' : ''}`),
     w.ok ? k(`Chuva em ${w.city}`, w.rain, w.rain === 1 ? 'dia' : 'dias', `nos próximos 14 dias · máx. ${tC(w.max)}`, 'acc', true) : k(`Tempo em ${w.city}`, '—', '', w.text, 'acc'),
@@ -1672,8 +1700,14 @@ function paintKpis() {
 
 /* ---------- em destaque ---------- */
 function renderSpot() {
-  const list = EV().filter((e) => end(e) >= TODAY && e.d <= addDays(TODAY, 45) && ok(e)).sort((a, b) => b.i - a.i).slice(0, 4);
-  paintOnce($('spot'), list.map((e, k) => `<button type="button" class="card calm${e.img ? '' : ' mono'}" style="--i:${k}" data-id="${idOf(e)}">${e.img ? `<img src="${esc(e.img.f)}" alt="" loading="lazy" decoding="async">` : ''}${wxChip(e)}${px(e.i)}<span class="in"><p class="eyebrow">${esc(onDay(e, TODAY) ? 'acontecendo agora' : range(e))} · ${esc(place(e))}</p><strong>${esc(e.n)}</strong></span></button>`).join('')
+  const list = upcoming(46).sort((a, b) => b.i - a.i).slice(0, 4);
+  const spotPhoto = (e) => {
+    if (!e.img) return '';
+    const item = featured(e);
+    const img = (src, alt) => `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
+    return item ? `<span class="card-pair">${img(e.img.f, '')}${img(item.img.f, item.n)}</span>` : img(e.img.f, '');
+  };
+  paintOnce($('spot'), list.map((e, k) => `<button type="button" class="card calm${e.img ? '' : ' mono'}" style="--i:${k}" data-id="${idOf(e)}">${spotPhoto(e)}${wxChip(e)}${px(e.i)}<span class="in"><p class="eyebrow">${esc(onDay(e, TODAY) ? 'acontecendo agora' : range(e))} · ${esc(place(e))}</p><strong>${esc(e.n)}</strong>${featured(e) ? `<small>${esc(featured(e).n.split(' · ')[0])} · ${esc(featured(e).p)}</small>` : ''}</span></button>`).join('')
     || '<p class="empty" style="grid-column:1/-1">Nada em destaque com estes filtros.</p>');
 }
 
@@ -1708,7 +1742,7 @@ function renderWx() {
   const order = [focus];
   $('wxCities').innerHTML = cities.map((c) => `<button type="button" class="chip" data-city="${esc(c)}" aria-pressed="${c === focus}">${esc(c)}</button>`).join('');
   const head = `<div class="corner">${hist ? 'Registro' : 'Previsão'}</div>` + days.map((d) => {
-    const dt = asDate(d), wd = dt.getDay(), evs = evOn(d), pk = evs.length ? evs[0].i : 0;
+    const dt = asDate(d), wd = dt.getDay(), evs = evOn(d), pk = evs.length ? dayPressure(evs[0], d) : 0;
     return `<div class="hd${wd === 5 || wd === 0 ? ' wk' : ''}${d === TODAY ? ' today' : ''}" data-tip="${esc(`${label(d)}\n${evs.length ? `${plural(evs.length, 'evento', 'eventos')} · pressão ${pk}\n${evs.slice(0, 3).map((e) => e.n).join(', ')}` : 'Sem evento marcado'}`)}">${d === TODAY ? 'hoje' : WEEK[wd]}<b>${dt.getDate()}</b><i class="${evs.length ? (pk >= HI ? 'hi' : '') : 'no'}"></i></div>`;
   }).join('');
   const rows = order.map((c) => `<button type="button" class="city${c === focus ? ' on' : ''}" data-city="${esc(c)}" title="Ver ${esc(c)} no gráfico"><span>${esc(c)}</span></button>` + days.map((d) => {
@@ -1764,7 +1798,7 @@ function renderWindows() {
 const row = (e, k) => `<button type="button" class="ev rv" style="--i:${Math.min(k || 0, 14)}" data-id="${idOf(e)}">${thumb(e)}<span><strong>${esc(e.n)}</strong><small>${esc(place(e))} · ${esc(catName(e.c))}${e.local ? ` · ${esc(e.local)}` : ''}</small></span>${wxChip(e) || '<span></span>'}<span class="when">${esc(range(e))}</span>${px(e.i)}${ICO.chev}</button>`;
 function renderList() {
   const list = EV().filter((e) => inWindow(e) && ok(e));
-  const key = (e) => (st.w === 'dia' ? st.day : st.w === 'hoje' ? TODAY : e.d < TODAY ? TODAY : e.d);
+  const key = (e) => (st.w === 'dia' ? st.day : st.w === 'hoje' ? TODAY : iso(new Date(nextDate(e, TODAY))));
   const groups = new Map();
   list.sort((a, b) => key(a).localeCompare(key(b)) || b.i - a.i).forEach((e) => { const k = key(e); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); });
   $('listTitle').textContent = st.mode === 'cal' ? 'Calendário' : st.w === 'dia' ? cap(label(st.day)) : st.w === 'hoje' ? 'Hoje' : st.w === 'tudo' ? 'Toda a agenda' : `Próximos ${st.w} dias`;
@@ -1788,7 +1822,7 @@ function renderCal() {
   $('calTitle').textContent = `${cap(MONL[m - 1])} de ${y}`;
   const first = new Date(y, m - 1, 1, 12), start = addDays(iso(first), -first.getDay()), city = wxCity();
   $('cal').innerHTML = WEEK.map((w) => `<div class="wd">${w}</div>`).join('') + Array.from({ length: 42 }, (_, k) => {
-    const d = addDays(start, k), evs = evOn(d), peak = evs.length ? evs[0].i : 0, r = wxGet(city, d);
+    const d = addDays(start, k), evs = evOn(d), peak = evs.length ? dayPressure(evs[0], d) : 0, r = wxGet(city, d);
     const showWx = r && (d < TODAY || inForecast(d));
     const faces = evs.slice(0, 4).map((e) => (e.img ? `<img src="${esc(e.img.t)}" alt="" loading="lazy" decoding="async">` : `<span>${esc(initials(e.n))}</span>`)).join('') + (evs.length > 4 ? `<span>+${evs.length - 4}</span>` : '');
     return `<button type="button" class="cell-d rv${d.slice(0, 7) !== st.month ? ' out' : ''}${d < TODAY ? ' past' : ''}${d === TODAY ? ' today' : ''}${d === st.calDay ? ' sel' : ''}" style="--i:${(k % 7) + Math.floor(k / 7)}" data-d="${d}" aria-label="${esc(label(d))}"${showWx ? ` data-tip="${esc(wxTip(city, d, r))}"` : ''}><span class="top-row"><span class="num">${asDate(d).getDate()}</span>${showWx ? `<span class="wxm">${wxIcon(r)}<span class="${isHot(r) ? 'hot' : ''}">${tC(r.hi)}</span></span>` : ''}</span>${evs.length ? `<div class="nm">${esc(evs[0].n)}${evs.length > 1 ? ` <span class="more">+${evs.length - 1}</span>` : ""}</div><span class="lv${peak >= HI ? ' hi' : ''}" style="--a:${Math.round(20 + peak * 0.5)}%"></span>` : ''}</button>`;
@@ -1805,8 +1839,8 @@ function paintBubble() {
   $$('#when button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.w === st.w)));
   $('dayChip').setAttribute('aria-pressed', String(st.w === 'dia'));
   $('dayChip').textContent = st.w === 'dia' ? cap(label(st.day)) : 'Escolher dia';
-  const places = [...new Set(EV().map((e) => e.p).filter((p) => p !== 'Nacional' && p !== 'Multi'))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-  const n = (p) => EV().filter((e) => e.p === p && end(e) >= TODAY).length;
+  const places = [...new Set(EV().flatMap(specificPlaces))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const n = (p) => EV().filter((e) => specificPlaces(e).includes(p)).length;
   $('places').innerHTML = [''].concat(places).map((p) => `<button type="button" class="chip" data-p="${esc(p)}" aria-pressed="${p === st.place}">${p ? esc(p) : 'Todas'}${p ? `<small>${n(p)}</small>` : ''}</button>`).join('');
   const used = new Set(EV().map((e) => e.c));
   $('cats').innerHTML = `<button type="button" class="chip" data-c="" aria-pressed="${!st.cat}">Todos</button>` + Object.entries(DATA.categorias).filter(([k]) => used.has(k)).map(([k, v]) => `<button type="button" class="chip" data-c="${esc(k)}" aria-pressed="${k === st.cat}">${esc(v)}</button>`).join('');
@@ -1819,7 +1853,7 @@ function drawDp() {
   const [y, m] = dpMonth.split('-').map(Number);
   const first = new Date(y, m - 1, 1, 12), start = addDays(iso(first), -first.getDay());
   $('dp').innerHTML = `<div class="dp-h"><b>${cap(MONL[m - 1])} de ${y}</b><button type="button" data-nav="-1" aria-label="Mês anterior">${ICO.left}</button><button type="button" data-nav="1" aria-label="Próximo mês">${ICO.right}</button></div>
-    <div class="dp-g">${WEEK.map((w) => `<span>${w[0]}</span>`).join('')}${Array.from({ length: 42 }, (_, k) => { const d = addDays(start, k), evs = evOn(d), pk = evs.length ? evs[0].i : 0; return `<button type="button" data-d="${d}" class="${d.slice(0, 7) !== dpMonth ? 'out' : ''}${d < TODAY ? ' past' : ''}${d === TODAY ? ' today' : ''}${st.w === 'dia' && d === st.day ? ' sel' : ''}" aria-label="${esc(label(d))}">${asDate(d).getDate()}${evs.length ? `<i class="${pk >= HI ? 'hi' : ''}"></i>` : ''}</button>`; }).join('')}</div>`;
+    <div class="dp-g">${WEEK.map((w) => `<span>${w[0]}</span>`).join('')}${Array.from({ length: 42 }, (_, k) => { const d = addDays(start, k), evs = evOn(d), pk = evs.length ? dayPressure(evs[0], d) : 0; return `<button type="button" data-d="${d}" class="${d.slice(0, 7) !== dpMonth ? 'out' : ''}${d < TODAY ? ' past' : ''}${d === TODAY ? ' today' : ''}${st.w === 'dia' && d === st.day ? ' sel' : ''}" aria-label="${esc(label(d))}">${asDate(d).getDate()}${evs.length ? `<i class="${pk >= HI ? 'hi' : ''}"></i>` : ''}</button>`; }).join('')}</div>`;
 }
 function setBubble(open) {
   $('bar').classList.toggle('expanded', open);
@@ -1891,14 +1925,30 @@ function paintDetailWx(e) {
   else if (all.length > pick.length) note = `Mostrando ${plural(pick.length, 'dia', 'dias')} de ${all.length}.`;
   box.innerHTML = head + body + (note ? `<p class="wxnote">${note}</p>` : '');
 }
+function scheduleMarkup(e) {
+  const items = schedule(e);
+  if (!items.length) return '';
+  const ordered = [...items].sort((a, b) => Number(Boolean(b.destaque)) - Number(Boolean(a.destaque))
+    || Number(b.p === st.place) - Number(a.p === st.place) || a.p.localeCompare(b.p, 'pt-BR'));
+  return `<section class="city-schedule" aria-label="Programação por praça"><h3>Programação por praça</h3>${ordered.map((item) => `
+    <article${item.destaque ? ' class="featured"' : ''}>
+      <div class="schedule-head"><div><b>${esc(item.p)}</b><br><small>${esc(range(item))}${item.local ? ` · ${esc(item.local)}` : ''}</small></div>${px(item.i)}</div>
+      <strong>${esc(item.n)}</strong><p>${esc(item.s || '')}</p>
+      ${item.fonte ? `<a href="${esc(item.fonte.url)}" target="_blank" rel="noopener">${esc(item.fonte.nome || 'Ver a fonte')}</a>` : ''}
+    </article>`).join('')}</section>`;
+}
+
 function openDetail(e) {
   if (!e) return;
   detailNow = e;
-  const same = EV().filter((x) => x !== e && x.d <= end(e) && end(x) >= e.d && ok(x)).sort((a, b) => b.i - a.i).slice(0, 10);
-  const until = diffDays(TODAY, e.d);
+  const same = EV().filter((x) => x !== e && ok(x) && periods(e).some((item) => overlaps(x, item.d, end(item)))).sort((a, b) => b.i - a.i).slice(0, 10);
+  const next = nextDate(e, TODAY);
+  const until = Number.isFinite(next) ? diffDays(TODAY, iso(new Date(next))) : 0;
   const status = onDay(e, TODAY) ? 'Acontecendo agora' : until > 0 ? `Em ${until} ${until === 1 ? 'dia' : 'dias'}` : 'Já passou';
-  const img = e.img;
-  $('det').innerHTML = `<div class="media${img ? '' : ' plain'}">${img ? `<img src="${esc(img.f)}" alt="">${img.credito ? `<a class="credit" href="${esc(img.pagina || '#')}" target="_blank" rel="noopener">Imagem: ${esc(img.credito)}</a>` : ''}` : ''}<button class="x" type="button" data-close aria-label="Fechar">${ICO.x}</button></div>
+  const cover = e.img;
+  const feature = featured(e);
+  const photo = (img, name) => `<figure><img src="${esc(img.f)}" alt="${esc(name)}">${img.credito ? `<a class="credit" href="${esc(img.pagina || '#')}" target="_blank" rel="noopener">Imagem: ${esc(img.credito)}</a>` : ''}</figure>`;
+  $('det').innerHTML = `<div class="media${cover ? '' : ' plain'}${feature ? ' media-pair' : ''}">${cover ? photo(cover, '') : ''}${feature ? photo(feature.img, feature.n) : ''}<button class="x" type="button" data-close aria-label="Fechar">${ICO.x}</button></div>
   <div class="body">
     <p class="eyebrow">${esc(range(e))} · ${esc(place(e))}</p>
     <h2>${esc(e.n)}</h2>
@@ -1910,7 +1960,7 @@ function openDetail(e) {
   </div>
   <div class="foot"><button class="btn" type="button" data-export-one>${ICO.down}PNG deste evento</button>${e.fonte ? `<a class="btn" href="${esc(e.fonte.url)}" target="_blank" rel="noopener">Ver a fonte</a>` : ''}</div>`;
   const panes = {
-    resumo: `<p style="margin:0">${esc(e.s || 'Sem resumo.')}</p>`,
+    resumo: `<p style="margin:0">${esc(e.s || 'Sem resumo.')}</p>${scheduleMarkup(e)}`,
     dia: same.length ? `<div class="same">${same.map((x) => `<button type="button" data-id="${idOf(x)}">${thumb(x, '')}<span><strong>${esc(x.n)}</strong><small>${esc(range(x))} · ${esc(place(x))}</small></span>${px(x.i)}</button>`).join('')}</div>` : '<p style="margin:0;color:var(--muted)">Nenhum outro evento no mesmo período com estes filtros.</p>',
   };
   const show = (t) => { $('pane').innerHTML = panes[t]; $$('#det .tabs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.t === t))); };
@@ -1955,15 +2005,15 @@ function sqSearch() {
     const next = EV().filter((e) => end(e) >= TODAY).sort((a, b) => b.i - a.i).slice(0, 6);
     html += '<div class="sq-g">Mais fortes pela frente</div>' + next.map((e) => { sqItems.push({ t: 'ev', e }); return sqRow(e, ''); }).join('');
   } else {
-    const hit = (e) => { const hay = fold(`${e.n} ${e.p} ${e.local || ''} ${catName(e.c)} ${e.s || ''}`); return words.every((w) => hay.includes(w)); };
+    const hit = (e) => { const hay = fold(`${e.n} ${e.p} ${e.local || ''} ${catName(e.c)} ${e.s || ''} ${schedule(e).map((item) => [item.p, item.n, item.local, item.s].join(' ')).join(' ')}`); return words.every((w) => hay.includes(w)); };
     const score = (e) => (fold(e.n).startsWith(qq) ? 0 : fold(e.n).includes(qq) ? 1 : 2) * 1e4 + (end(e) < TODAY ? 5e3 : 0) + (e.d < TODAY ? 0 : diffDays(TODAY, e.d));
     const evs = EV().filter(hit).sort((a, b) => score(a) - score(b)).slice(0, 10);
-    const places = [...new Set(EV().map((e) => e.p).filter((x) => x !== 'Nacional' && x !== 'Multi'))].filter((x) => fold(x).includes(qq)).slice(0, 3);
+    const places = [...new Set(EV().flatMap(specificPlaces))].filter((x) => fold(x).includes(qq)).slice(0, 3);
     const cats = Object.entries(DATA.categorias).filter(([k, v]) => fold(v).includes(qq) && EV().some((e) => e.c === k)).slice(0, 2);
     if (evs.length) html += `<div class="sq-g">Eventos · ${evs.length === 10 ? '10+' : evs.length}</div>` + evs.map((e) => { sqItems.push({ t: 'ev', e }); return sqRow(e, qq); }).join('');
     if (places.length || cats.length) {
       html += '<div class="sq-g">Filtrar a agenda</div>';
-      places.forEach((x) => { const n = EV().filter((e) => e.p === x && end(e) >= TODAY).length; sqItems.push({ t: 'place', v: x }); html += `<button type="button" class="sq-it" data-k="${sqItems.length - 1}"><span class="sq-ic"><svg class="ico" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span><span><strong>${sqMark(x, qq)}</strong><small>Praça · ${plural(n, 'evento', 'eventos')} pela frente</small></span><span></span></button>`; });
+      places.forEach((x) => { const n = EV().filter((e) => specificPlaces(e).includes(x)).length; sqItems.push({ t: 'place', v: x }); html += `<button type="button" class="sq-it" data-k="${sqItems.length - 1}"><span class="sq-ic"><svg class="ico" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></span><span><strong>${sqMark(x, qq)}</strong><small>Praça · ${plural(n, 'evento', 'eventos')} pela frente</small></span><span></span></button>`; });
       cats.forEach(([k, v]) => { const n = EV().filter((e) => e.c === k && end(e) >= TODAY).length; sqItems.push({ t: 'cat', v: k }); html += `<button type="button" class="sq-it" data-k="${sqItems.length - 1}"><span class="sq-ic"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/></svg></span><span><strong>${sqMark(v, qq)}</strong><small>Tipo · ${plural(n, 'evento', 'eventos')} pela frente</small></span><span></span></button>`; });
     }
     if (!sqItems.length) html = `<p class="sq-empty">Nada encontrado para “${esc(raw)}”.</p>`;
@@ -2011,7 +2061,9 @@ function xdRange() {
   return [TODAY, addDays(TODAY, Number(XD.per === 'custom' ? 30 : XD.per) - 1)];
 }
 const xdPlaceOk = (e) => !XD.places.size || XD.places.has(e.p) || e.p === 'Nacional' || e.p === 'Multi';
-function xdEvents() { const [a, b] = xdRange(); return EV().filter((e) => e.d <= b && end(e) >= a && xdPlaceOk(e)).sort((x, y) => x.d.localeCompare(y.d) || y.i - x.i); }
+const xdOverlaps = (e, a, b) => xdPlaceOk(e) && (XD.places.size
+  ? [...XD.places].some((city) => overlaps(e, a, b, city)) : overlaps(e, a, b, ''));
+function xdEvents() { const [a, b] = xdRange(); return EV().filter((e) => xdOverlaps(e, a, b)).sort((x, y) => x.d.localeCompare(y.d) || y.i - x.i); }
 const xdCities = () => (XD.places.size ? wxCityList().filter((c) => XD.places.has(c)) : wxCityList());
 const xdWhat = () => new Set($$('#xdWhat input:checked').map((i) => i.value));
 const periodName = () => { const [a, b] = xdRange(); return a === b ? label(a) : `${short(a)} a ${short(b)} de ${b.slice(0, 4)}`; };
@@ -2209,7 +2261,7 @@ async function exportPptx() {
       const rows = [];
       for (let r = 0; r < cells.length; r += 7) rows.push(cells.slice(r, r + 7).map((d) => {
         if (!d) return { text: '' };
-        const list = EV().filter((e) => xdPlaceOk(e) && onDay(e, d)).sort((x, z) => z.i - x.i);
+        const list = EV().filter((e) => xdOverlaps(e, d, d)).sort((x, z) => z.i - x.i);
         const top = list[0];
         return { text: [{ text: `${Number(d.slice(8))}`, options: { bold: true, color: d === TODAY ? C.accent : C.ink, fontSize: 11, breakLine: true } },
           { text: top ? `${top.n.length > 34 ? `${top.n.slice(0, 33)}…` : top.n}${list.length > 1 ? ` +${list.length - 1}` : ''}` : '', options: { color: top && top.i >= HI ? C.accent : C.ink2, fontSize: 8 } }],
