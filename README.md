@@ -8,3 +8,4 @@ Shows, festivais, feriados, provas e jogos da agenda futura, com a previsão do 
 - Tempo: Open-Meteo (previsão de 14 dias, atualizada a cada 30 min, e registro histórico).
 - Abas: Visão geral, Demanda (calendário e destaques), Previsão (uma praça por vez) e Agenda.
 - Programações locais de uma mesma ocasião nacional aparecem na ficha do evento, com datas e fontes por praça.
+- `calendario.html`: versão de reunião, só o calendário do ano com mapa de calor (azul → laranja → vermelho) e PDF de uma página por mês. Lê o mesmo `data/eventos.json` (`?ano=2027`, `?mes=7`, `?tema=claro`).

@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050506">
+<script>(function(){var q=location.search,r=document.documentElement;if(/[?&]embed=1/.test(q))r.classList.add("embed");if(/[?&]tema=claro/.test(q))r.dataset.mode="light";else if(!/[?&]tema=escuro/.test(q)){try{if(localStorage.getItem("radar.theme")==="light")r.dataset.mode="light";}catch(e){}}})();</script>
+<meta name="description" content="Hélios · Calendário de Demanda: o ano em um mapa de calor de shows, provas, festivais, feriados e grandes eventos. Revenue · Grupo JCA.">
+<meta name="robots" content="noindex">
+<title>Helios · Calendário</title>
+<link rel="icon" href="marca/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Hélios · Calendário — versão de reunião do Radar de Demanda: só o calendário, com o mesmo padrão
+   (tinta, linhas finas, vidro, pílulas, um acento só). O calor de cada dia junta porte e quantidade. */
+:root {
+  color-scheme: dark;
+  --font: Inter, ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --page: #050506; --panel: #0e0e10; --panel-2: #16171a; --card-solid: #0f1012;
+  --line: rgba(255, 255, 255, .075); --line-strong: rgba(255, 255, 255, .16);
+  --white: #f3f5f7; --ink-2: #c5cad0; --muted: #8b9198; --faint: #5e646b;
+  --accent: #8ccbf4; --accent-soft: rgba(140, 203, 244, .13); --accent-line: rgba(140, 203, 244, .45); --on-accent: #06121c;
+  --halo: rgba(140, 203, 244, .075);
+  --glass: rgba(14, 15, 17, .66); --glass-line: rgba(255, 255, 255, .1);
+  --glass-shadow: 0 1px 0 rgba(255, 255, 255, .05) inset, 0 24px 64px rgba(0, 0, 0, .55);
+  --sun-1: #e8f6ff; --sun-2: #8ccbf4; --sun-3: #4a98d4; --sun-4: #bfe5ff;
+  --h0: rgba(140, 203, 244, .12); --h1: #8ccbf4; --h2: #f0a585; --h3: #ec5f57;
+  --r: 22px; --pad: clamp(16px, 4.4vw, 72px);
+  --ease: cubic-bezier(.22, 1, .36, 1);
+}
+:root[data-mode="light"] {
+  color-scheme: light;
+  --page: #f4f6f8; --panel: #fff; --panel-2: #eceff3; --card-solid: #fff;
+  --line: rgba(10, 16, 24, .08); --line-strong: rgba(10, 16, 24, .17);
+  --white: #0b0e12; --ink-2: #2f353c; --muted: #626970; --faint: #8b929a;
+  --accent: #1c69a6; --accent-soft: rgba(28, 105, 166, .1); --accent-line: rgba(28, 105, 166, .4); --on-accent: #fff;
+  --halo: rgba(28, 105, 166, .07);
+  --glass: rgba(250, 251, 253, .74); --glass-line: rgba(10, 16, 24, .09);
+  --glass-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 24px 60px rgba(12, 28, 48, .13);
+  --sun-1: #7dbdea; --sun-2: #3487c9; --sun-3: #19588f; --sun-4: #5aa2da;
+  --h0: rgba(28, 105, 166, .1); --h1: #1c69a6; --h2: #c8641c; --h3: #b52a24;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--page); scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+body { margin: 0; min-height: 100vh; color: var(--white); font: 15px/1.5 var(--font); letter-spacing: -.005em; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums;
+  background-color: var(--page); background-image: radial-gradient(ellipse 70rem 30rem at 80% -14rem, var(--halo), transparent 75%); }
+html.embed, html.embed body { background: transparent; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 1px solid var(--white); outline-offset: 3px; }
+.wrap { width: 100%; max-width: 1660px; margin-inline: auto; padding-inline: var(--pad); }
+.ico { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.eyebrow { margin: 0; color: var(--muted); font-size: 10.5px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 34px; padding: 8px 15px; border: 1px solid var(--line-strong); border-radius: 999px; background: transparent;
+  font-size: 10.5px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; transition: background .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease); }
+.btn:hover { background: var(--white); color: var(--page); border-color: var(--white); }
+.btn.round { width: 34px; height: 34px; padding: 0; border-radius: 50%; letter-spacing: 0; font-size: 13px; }
+.seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 999px; padding: 3px; }
+.seg button { border: 0; background: transparent; padding: 7px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 500; color: var(--muted); transition: background .2s, color .2s; }
+.seg button:hover { color: var(--white); }
+.seg button[aria-pressed="true"] { background: var(--white); color: var(--page); }
+
+/* topo */
+.top { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; min-height: 64px; padding-block: 10px; }
+.top::before { content: ""; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; pointer-events: none; background: color-mix(in srgb, var(--page) 62%, transparent);
+  backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%); border-bottom: 1px solid var(--line); }
+html.embed .top { position: static; }
+html.embed .top::before { background: none; backdrop-filter: none; }
+html.embed #themeBtn { display: none; }
+.brand { display: inline-flex; align-items: center; gap: 12px; }
+.brand-mark { position: relative; flex: none; width: 30px; height: 30px; }
+.brand-mark svg, .pg-brand svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.bm-rays { -webkit-mask-image: radial-gradient(circle, #000 72%, transparent 78%); mask-image: radial-gradient(circle, #000 72%, transparent 78%); }
+.bm-ring { fill: none; stroke: url(#hs-blue); stroke-width: 3.2; }
+.bm-pupil { fill: url(#hs-blue); }
+.brand-word { display: inline-flex; align-items: baseline; gap: 9px; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; font-size: 12px; white-space: nowrap; }
+.brand-word small { color: var(--muted); font-weight: 500; letter-spacing: .2em; font-size: 10.5px; }
+.acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* cabeçalho do ano */
+.hero { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 18px 40px; padding-block: clamp(28px, 4vw, 52px) 22px; }
+.hero h1 { margin: 6px 0 0; font-size: clamp(44px, 6vw, 84px); font-weight: 600; line-height: .95; letter-spacing: -.05em; }
+.hero h1 span { color: var(--muted); font-weight: 500; }
+.nums { display: flex; gap: clamp(18px, 3vw, 44px); }
+.nums div { display: grid; gap: 2px; }
+.nums b { font-size: clamp(22px, 2.2vw, 30px); font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
+.nums small { color: var(--muted); font-size: 11.5px; }
+.bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; padding-block: 14px; border-top: 1px solid var(--line); }
+.legend { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 11.5px; }
+.legend i { display: block; width: 180px; height: 8px; border-radius: 999px; background: linear-gradient(90deg, var(--h0), var(--h1) 45%, var(--h2) 78%, var(--h3) 96%); }
+
+/* calor: azul (pouco) → laranja → vermelho (muito); a cor vem do hx() no script */
+.mg .c.hx, .big .c.hx { background: var(--hc); }
+.hx { background: var(--hc); }
+.hx.dk, .mg .c.hx.dk, .big .c.hx.dk { color: var(--on-accent); }
+
+/* ano: 12 meses */
+.year { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(18px, 2.4vw, 40px) clamp(16px, 2.2vw, 36px); padding-block: 22px 56px; }
+.mini h3 { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 10px; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.mini h3 button { border: 0; background: none; padding: 0; font: inherit; }
+.mini h3 button:hover { color: var(--accent); }
+.mini h3 small { color: var(--faint); font-size: 11px; font-weight: 500; }
+.mg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.mg .wd { color: var(--faint); font-size: 9.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; text-align: center; padding-bottom: 3px; }
+.mg .c { aspect-ratio: 1; display: grid; place-items: center; border: 0; border-radius: 7px; padding: 0; background: none; color: var(--muted); font-size: 11px; font-weight: 500; transition: transform .2s var(--ease), box-shadow .2s; }
+.mg .c.hx { color: var(--white); }
+.mg .c.hx.dk { color: var(--on-accent); font-weight: 600; }
+.mg .c:hover { transform: scale(1.12); box-shadow: 0 0 0 1px var(--white); }
+.mg .c.sel { box-shadow: 0 0 0 1.5px var(--white); }
+.mg .c.past { opacity: .35; }
+.mg .c.blank { visibility: hidden; }
+
+/* mês: grade grande */
+.mhead { display: flex; align-items: center; gap: 8px; padding-top: 22px; }
+.mhead h2 { margin: 0 auto 0 0; font-size: 24px; font-weight: 600; letter-spacing: -.03em; }
+.big { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding-block: 14px 56px; }
+.big .wd { padding: 0 0 6px 10px; color: var(--muted); font-size: 10.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+.big .c { display: grid; align-content: start; gap: 6px; min-width: 0; min-height: 118px; padding: 10px 10px 12px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--white) 2%, transparent); text-align: left; overflow: hidden; transition: box-shadow .2s; }
+.big .c:hover, .big .c.sel { box-shadow: 0 0 0 1px var(--white); }
+.big .c.out { opacity: .28; }
+.big .c.past { opacity: .5; }
+.big .num { font-size: 13px; font-weight: 600; }
+.big .nm { font-size: 11.5px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.big .nm small { opacity: .7; }
+.big .more { font-size: 11px; font-weight: 600; opacity: .75; }
+
+/* dia: painel de vidro à direita */
+.sheet { position: fixed; top: 76px; right: 16px; bottom: 16px; z-index: 60; width: min(420px, calc(100vw - 32px)); display: flex; flex-direction: column; border: 1px solid var(--glass-line); border-radius: var(--r);
+  background: var(--glass); backdrop-filter: blur(26px) saturate(140%); -webkit-backdrop-filter: blur(26px) saturate(140%); box-shadow: var(--glass-shadow);
+  transform: translateX(calc(100% + 24px)); transition: transform .45s var(--ease); }
+.sheet.on { transform: none; }
+.sheet header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 20px 14px; border-bottom: 1px solid var(--line); }
+.sheet h3 { margin: 4px 0 0; font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
+.sheet .list { overflow: auto; padding: 6px 20px 20px; }
+.ev { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.ev:last-child { border-bottom: 0; }
+.ev .px { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; font-size: 12.5px; font-weight: 600; }
+.ev strong { display: block; font-size: 14px; font-weight: 600; line-height: 1.3; }
+.ev small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+.ev p { margin: 6px 0 0; color: var(--ink-2); font-size: 12.5px; line-height: 1.45; }
+.ev a { color: var(--muted); font-size: 11.5px; text-underline-offset: 3px; }
+.empty { color: var(--muted); font-size: 13px; padding: 18px 0; }
+
+#tip { position: fixed; z-index: 90; max-width: 320px; padding: 10px 18px; border: 1px solid var(--line-strong); border-radius: 18px; background: var(--panel); color: var(--white); font-size: 12px; line-height: 1.45; white-space: pre-line; pointer-events: none; opacity: 0; transition: opacity .12s; }
+#tip.on { opacity: 1; }
+.longs { margin: 8px 0 0; color: var(--muted); font-size: 12.5px; }
+.longs:empty { display: none; }
+.foot { padding-block: 0 40px; color: var(--faint); font-size: 11.5px; }
+
+@media screen and (max-width: 1100px) { .year { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media screen and (max-width: 760px) { .year { grid-template-columns: repeat(2, minmax(0, 1fr)); } .big .c { min-height: 64px; padding: 6px; } .big .nm, .big .more { display: none; } .brand-word small { display: none; } }
+
+/* ---------- PDF: uma página com o ano e uma por mês (A4 deitado) ---------- */
+#print { display: none; }
+@page { size: A4 landscape; margin: 0; }
+@media print {
+  html, body { background: var(--page) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body > :not(#print):not(svg) { display: none !important; }
+  #print { display: block; }
+  .pg { position: relative; width: 297mm; height: 210mm; padding: 12mm 14mm 10mm; overflow: hidden; break-after: page; display: flex; flex-direction: column; gap: 5mm;
+    background: var(--page); background-image: radial-gradient(ellipse 160mm 70mm at 85% -30mm, var(--halo), transparent 75%); }
+  .pg:last-child { break-after: auto; }
+  .pg-top { display: flex; align-items: center; justify-content: space-between; }
+  .pg-brand { position: relative; display: inline-flex; align-items: center; gap: 3mm; }
+  .pg-brand .brand-mark { width: 7mm; height: 7mm; }
+  .pg-top .eyebrow { font-size: 7.5pt; }
+  .pg h1 { margin: 0; font-size: 30pt; font-weight: 600; letter-spacing: -.045em; line-height: 1; }
+  .pg h1 span { color: var(--muted); font-weight: 500; }
+  .pg-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8mm; }
+  .pg .nums b { font-size: 15pt; } .pg .nums small { font-size: 7.5pt; } .pg .nums { gap: 9mm; }
+  .pg .legend { font-size: 7.5pt; } .pg .legend i { width: 40mm; height: 2.2mm; }
+  .pg-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 70mm; gap: 9mm; }
+  .pg .year { grid-template-columns: repeat(6, minmax(0, 1fr)); align-content: center; padding: 0; gap: 9mm 5mm; }
+  .pg .mini h3 { font-size: 9pt; margin-bottom: 1.6mm; } .pg .mini h3 small { font-size: 6.5pt; }
+  .pg .mg { gap: .6mm; } .pg .mg .wd { font-size: 5.5pt; padding-bottom: .5mm; }
+  .pg .mg .c { aspect-ratio: auto; height: 5.6mm; font-size: 6pt; border-radius: 1.2mm; }
+  .tops { border-left: 1px solid var(--line); padding-left: 6mm; }
+  .tops h4 { margin: 0 0 2mm; font-size: 7.5pt; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+  .tops ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.9mm; }
+  .tops li { display: grid; grid-template-columns: 7mm minmax(0, 1fr); gap: 2.5mm; align-items: center; font-size: 7.5pt; line-height: 1.25; }
+  .tops li .px { display: grid; place-items: center; width: 7mm; height: 7mm; border-radius: 50%; font-size: 6.5pt; font-weight: 600; }
+  .tops li small { display: block; color: var(--muted); font-size: 6.5pt; }
+  .pg .big { flex: 1; min-height: 0; padding: 0; gap: 1.2mm; grid-auto-rows: 1fr; grid-template-rows: auto; }
+  .pg .big .wd { font-size: 6.5pt; padding: 0 0 1mm 2mm; }
+  .pg .big .c { min-height: 0; padding: 1.8mm 2mm; gap: .8mm; border-radius: 2.2mm; }
+  .pg .big .num { font-size: 8pt; }
+  .pg .big .nm { font-size: 6.4pt; line-height: 1.22; -webkit-line-clamp: 1; }
+  .pg .big .more { font-size: 6pt; }
+  .pg .longs { margin: -2mm 0 0; font-size: 7.5pt; }
+  .pg-foot { display: flex; justify-content: space-between; color: var(--faint); font-size: 6.5pt; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="hs-blue" x1="20" y1="10" x2="180" y2="190" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(--sun-1)"/><stop offset=".45" style="stop-color:var(--sun-2)"/><stop offset=".75" style="stop-color:var(--sun-3)"/><stop offset="1" style="stop-color:var(--sun-4)"/></linearGradient><symbol id="hs-rays" viewBox="0 0 200 200"><path d="M142.0 100.0L192.0 100.0M141.6 105.5L188.4 111.6M140.6 110.9L183.4 122.3M138.8 116.1L177.2 132.0M136.4 121.0L170.1 140.5M133.3 125.6L162.4 147.9M129.7 129.7L154.1 154.1M125.6 133.3L145.4 159.1M121.0 136.4L136.5 163.2M116.1 138.8L127.4 166.2M110.9 140.6L118.3 168.3M105.5 141.6L109.2 169.6M100.0 142.0L100.0 170.0M94.5 141.6L90.8 169.6M89.1 140.6L81.7 168.3M83.9 138.8L72.6 166.2M79.0 136.4L63.5 163.2M74.4 133.3L54.6 159.1M70.3 129.7L45.9 154.1M66.7 125.6L37.6 147.9M63.6 121.0L29.9 140.5M61.2 116.1L22.8 132.0M59.4 110.9L16.6 122.3M58.4 105.5L11.6 111.6M58.0 100.0L8.0 100.0M58.4 94.5L11.6 88.4M59.4 89.1L16.6 77.7M61.2 83.9L22.8 68.0M63.6 79.0L29.9 59.5M66.7 74.4L37.6 52.1M70.3 70.3L45.9 45.9M74.4 66.7L54.6 40.9M79.0 63.6L63.5 36.8M83.9 61.2L72.6 33.8M89.1 59.4L81.7 31.7M94.5 58.4L90.8 30.4M100.0 58.0L100.0 30.0M105.5 58.4L109.2 30.4M110.9 59.4L118.3 31.7M116.1 61.2L127.4 33.8M121.0 63.6L136.5 36.8M125.6 66.7L145.4 40.9M129.7 70.3L154.1 45.9M133.3 74.4L162.4 52.1M136.4 79.0L170.1 59.5M138.8 83.9L177.2 68.0M140.6 89.1L183.4 77.7M141.6 94.5L188.4 88.4" fill="none" stroke="url(#hs-blue)" stroke-width="2.6" stroke-linecap="round"/></symbol><symbol id="hs-core" viewBox="0 0 200 200"><circle cx="100" cy="100" r="30" fill="none" stroke="url(#hs-blue)" stroke-width="3.2"/><circle cx="100" cy="100" r="9" fill="url(#hs-blue)"/></symbol><symbol id="helios-sun" viewBox="0 0 200 200"><use href="#hs-rays"/><use href="#hs-core"/></symbol></defs></svg>
+<header class="wrap top">
+  <span class="brand" aria-label="Hélios · Calendário de Demanda"><span class="brand-mark" aria-hidden="true"><svg class="bm-rays" viewBox="0 0 200 200"><use href="#hs-rays"/></svg><svg viewBox="0 0 200 200"><circle class="bm-ring" cx="100" cy="100" r="30"/><circle class="bm-pupil" cx="100" cy="100" r="9"/></svg></span><span class="brand-word">Helios<small>Demanda · Calendário</small></span></span>
+  <div class="acts">
+    <div class="seg" id="years" role="group" aria-label="Ano"></div>
+    <button type="button" class="btn" id="pdfBtn" title="Imprimir ou salvar em PDF (uma página com o ano e uma por mês)"><svg class="ico" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>PDF</button>
+    <button type="button" class="btn" id="themeBtn">Tema</button>
+  </div>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <div><p class="eyebrow">Calendário de demanda</p><h1 id="yearTitle"></h1></div>
+    <div class="nums" id="nums"></div>
+  </section>
+  <div class="wrap bar">
+    <div class="seg" id="views" role="group" aria-label="Visão"><button type="button" data-v="ano">Ano</button><button type="button" data-v="mes">Mês</button></div>
+    <div class="legend"><span>Menor pressão</span><i></i><span>Maior pressão</span></div>
+  </div>
+  <section class="wrap" id="yearView"><div class="year" id="year"></div></section>
+  <section class="wrap" id="monthView" hidden>
+    <div class="mhead"><h2 id="monthTitle"></h2>
+      <button class="btn round" id="prev" type="button" aria-label="Mês anterior"><svg class="ico" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+      <button class="btn round" id="next" type="button" aria-label="Próximo mês"><svg class="ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div>
+    <p class="longs" id="longs"></p>
+    <div class="big" id="big"></div>
+  </section>
+  <p class="wrap foot" id="foot"></p>
+</main>
+
+<aside class="sheet" id="sheet" aria-live="polite">
+  <header><div><p class="eyebrow" id="sheetKicker"></p><h3 id="sheetTitle"></h3></div><button class="btn round" id="sheetClose" type="button" aria-label="Fechar">×</button></header>
+  <div class="list" id="sheetList"></div>
+</aside>
+<div id="tip" role="tooltip"></div>
+<div id="print"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const root = document.documentElement, q = new URLSearchParams(location.search);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const WEEK = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const WEEKL = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const MON = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const MONL = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+const pad = (n) => String(n).padStart(2, '0');
+const iso = (t) => `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`;
+const asDate = (s) => new Date(`${s}T12:00:00`);
+const addDays = (s, n) => iso(new Date(asDate(s).getTime() + n * 864e5));
+const short = (s) => { const d = asDate(s); return `${d.getDate()} ${MON[d.getMonth()]}`; };
+const TODAY = iso(new Date());
+const level = (i) => (i >= 85 ? 'muito alta' : i >= 70 ? 'alta' : i >= 45 ? 'média' : 'baixa');
+const store = { get: (k) => { try { return localStorage.getItem(`radar.${k}`); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(`radar.${k}`, v); } catch {} } };
+
+let DATA = { eventos: [], categorias: {} }, byDay = new Map();
+const st = { year: 0, view: q.get('mes') ? 'mes' : 'ano', month: 0, day: '' };
+
+// cada ocasião nacional com programação local vira itens por praça, cada um com as suas datas e o seu porte
+function flatten(list) {
+  const out = [];
+  for (const e of list) {
+    out.push(e);
+    for (const it of e.programacao || []) out.push({ c: e.c, fonte: e.fonte, ...it, pai: e.n });
+  }
+  return out;
+}
+function index() {
+  byDay = new Map();
+  for (const e of flatten(DATA.eventos)) {
+    for (let d = e.d, n = 0; d <= (e.d2 || e.d) && n < 400; d = addDays(d, 1), n++) {
+      if (!byDay.has(d)) byDay.set(d, []);
+      byDay.get(d).push(e);
+    }
+  }
+  byDay.forEach((l, d) => l.sort((a, b) => dayI(b, d) - dayI(a, d)));
+}
+// evento longo (mais de 7 dias) não pesa o pico todo dia: de segunda a quinta 55%, de sexta a domingo 80%
+const dayI = (e, d) => { if (!e.d2 || (asDate(e.d2) - asDate(e.d)) / 864e5 < 7) return e.i; const w = asDate(d).getDay(); return Math.round(e.i * (w === 0 || w >= 5 ? .8 : .55)); };
+const evOn = (d) => byDay.get(d) || [];
+// calor do dia: o maior evento manda e cada evento a mais soma com meio peso (nunca passa de 1)
+function heat(d) {
+  const l = evOn(d);
+  if (!l.length) return 0;
+  return 1 - l.slice(1).reduce((r, e) => r * (1 - dayI(e, d) / 200), 1 - dayI(l[0], d) / 100);
+}
+const STOPS = [[0, 'h0'], [.45, 'h1'], [.78, 'h2'], [.96, 'h3']];
+function heatColor(h) {
+  if (h >= 1 || h >= STOPS[3][0]) return 'var(--h3)';
+  let k = 0; while (h > STOPS[k + 1][0]) k++;
+  const t = Math.round(((h - STOPS[k][0]) / (STOPS[k + 1][0] - STOPS[k][0])) * 100);
+  return `color-mix(in oklab, var(--${STOPS[k + 1][1]}) ${t}%, var(--${STOPS[k][1]}))`;
+}
+const hx = (h) => (h ? ` hx${h >= .42 ? ' dk' : ''}" style="--hc:${heatColor(h)}` : '');
+const placeOf = (e) => (e.p === 'Nacional' ? 'Nacional' : e.p === 'Multi' ? 'Várias praças' : e.p);
+const range = (e) => (e.d2 && e.d2 !== e.d ? `${short(e.d)} a ${short(e.d2)}` : `${WEEKL[asDate(e.d).getDay()]}, ${short(e.d)}`);
+const tipOf = (d) => { const l = evOn(d); return `${WEEKL[asDate(d).getDay()]}, ${short(d)}${l.length ? `\n${l.slice(0, 6).map((e) => `${e.i} · ${e.n} · ${placeOf(e)}`).join('\n')}${l.length > 6 ? `\n+${l.length - 6} eventos` : ''}` : '\nSem evento mapeado'}`; };
+const monthStart = (y, m) => { const f = `${y}-${pad(m + 1)}-01`; return { f, start: addDays(f, -asDate(f).getDay()) }; };
+
+function inYear(y) { return flatten(DATA.eventos).filter((e) => e.d.slice(0, 4) <= String(y) && (e.d2 || e.d).slice(0, 4) >= String(y)); }
+function stats(y) {
+  const evs = inYear(y);
+  let hot = 0;
+  for (let d = `${y}-01-01`; d <= `${y}-12-31`; d = addDays(d, 1)) if (heat(d) >= .7) hot++;
+  return { n: evs.length, cities: new Set(evs.filter((e) => e.p !== 'Nacional' && e.p !== 'Multi').map((e) => e.p)).size, hot };
+}
+const numsHTML = (s) => `<div><b>${s.n}</b><small>eventos mapeados</small></div><div><b>${s.cities}</b><small>praças</small></div><div><b>${s.hot}</b><small>dias de pressão alta</small></div>`;
+
+function miniMonth(y, m) {
+  const { start } = monthStart(y, m);
+  const evs = new Set();
+  let cells = WEEK.map((w) => `<span class="wd">${w[0]}</span>`).join('');
+  for (let k = 0; k < 42; k++) {
+    const d = addDays(start, k);
+    if (asDate(d).getMonth() !== m) { if (k >= 35 && asDate(d).getMonth() !== m) break; cells += '<span class="c blank"></span>'; continue; }
+    evOn(d).forEach((e) => evs.add(e));
+    cells += `<button type="button" class="c${d < TODAY ? ' past' : ''}${d === st.day ? ' sel' : ''}${hx(heat(d))}" data-d="${d}" data-tip="${esc(tipOf(d))}">${asDate(d).getDate()}</button>`;
+  }
+  return `<div class="mini"><h3><button type="button" data-m="${m}">${MONL[m]}</button><small>${evs.size} ${evs.size === 1 ? 'evento' : 'eventos'}</small></h3><div class="mg">${cells}</div></div>`;
+}
+// evento de mais de 7 dias só aparece escrito no primeiro e no último dia (o calor conta todos)
+const isLong = (e) => e.d2 && (asDate(e.d2) - asDate(e.d)) / 864e5 >= 7;
+function bigMonth(y, m, max = 2) {
+  const { start } = monthStart(y, m), longs = new Set();
+  const rows = asDate(addDays(start, 35)).getMonth() === m ? 6 : 5;
+  let cells = WEEK.map((w) => `<span class="wd">${w}</span>`).join('');
+  for (let k = 0; k < rows * 7; k++) {
+    const d = addDays(start, k), out = asDate(d).getMonth() !== m, l = evOn(d).filter((e) => { if (!isLong(e)) return true; if (!out) longs.add(e); return d === e.d || d === e.d2; });
+    cells += `<button type="button" class="c${out ? ' out' : ''}${!out && d < TODAY ? ' past' : ''}${d === st.day ? ' sel' : ''}${out ? '' : hx(heat(d))}" data-d="${d}" data-tip="${esc(tipOf(d))}"><span class="num">${asDate(d).getDate()}</span>${out ? '' : l.slice(0, max).map((e) => `<span class="nm">${esc(e.n)} <small>${esc(placeOf(e))}</small></span>`).join('') + (l.length > max ? `<span class="more">+${l.length - max}</span>` : '')}</button>`;
+  }
+  return { html: cells, rows, longs: [...longs].sort((a, b) => b.i - a.i) };
+}
+
+function render() {
+  const y = st.year, s = stats(y);
+  $('years').innerHTML = years().map((v) => `<button type="button" data-y="${v}" aria-pressed="${v === y}">${v}</button>`).join('');
+  $('yearTitle').innerHTML = `${y}`;
+  $('nums').innerHTML = numsHTML(s);
+  $('views').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === st.view));
+  $('yearView').hidden = st.view !== 'ano'; $('monthView').hidden = st.view !== 'mes';
+  if (st.view === 'ano') $('year').innerHTML = MONL.map((_, m) => miniMonth(y, m)).join('');
+  else { const b = bigMonth(y, st.month, 3); $('monthTitle').textContent = `${MONL[st.month]} de ${y}`; $('big').innerHTML = b.html; $('longs').textContent = longsText(b.longs); }
+  $('foot').textContent = `Pressão de demanda é uma estimativa editorial pelo porte e pelas datas de cada evento. Eventos atualizados em ${DATA.atualizado ? short(DATA.atualizado) : '—'}. Revenue · Grupo JCA.`;
+}
+function years() { const ys = new Set(); flatten(DATA.eventos).forEach((e) => { ys.add(+e.d.slice(0, 4)); ys.add(+(e.d2 || e.d).slice(0, 4)); }); return [...ys].filter((v) => v >= +TODAY.slice(0, 4)).sort(); }
+
+function openDay(d) {
+  st.day = d;
+  const l = evOn(d);
+  $('sheetKicker').textContent = l.length ? `${l.length} ${l.length === 1 ? 'evento' : 'eventos'} · pressão ${level(Math.round(heat(d) * 100))}` : 'Sem evento mapeado';
+  $('sheetTitle').textContent = `${WEEKL[asDate(d).getDay()]}, ${short(d)} de ${d.slice(0, 4)}`;
+  $('sheetList').innerHTML = l.length ? l.map((e) => `<div class="ev"><span class="px${hx(e.i / 100)}" title="Pressão ${level(e.i)}">${e.i}</span><div><strong>${esc(e.n)}</strong><small>${esc(placeOf(e))} · ${esc(DATA.categorias[e.c] || e.c)} · ${esc(range(e))}${e.local ? ` · ${esc(e.local)}` : ''}</small>${e.s ? `<p>${esc(e.s)}</p>` : ''}${e.fonte && e.fonte.url ? `<a href="${esc(e.fonte.url)}" target="_blank" rel="noopener">${esc(e.fonte.nome || 'Fonte')}</a>` : ''}</div></div>`).join('') : '<p class="empty">Nenhum evento mapeado neste dia.</p>';
+  $('sheet').classList.add('on');
+  render();
+}
+function closeDay() { $('sheet').classList.remove('on'); st.day = ''; render(); }
+
+/* ---------- PDF: ano + 12 meses ---------- */
+function renderPrint() {
+  const y = st.year, s = stats(y), mark = $('markTpl').innerHTML;
+  const top = (label) => `<div class="pg-top"><span class="pg-brand">${mark}<span class="brand-word">Helios<small>Demanda · Calendário</small></span></span><p class="eyebrow">${label}</p></div>`;
+  const foot = (p) => `<div class="pg-foot"><span>Pressão de demanda: estimativa editorial pelo porte e pelas datas. Eventos atualizados em ${DATA.atualizado ? short(DATA.atualizado) : '—'}. Revenue · Grupo JCA.</span><span>${p} / 13</span></div>`;
+  const legend = '<div class="legend"><span>Menor pressão</span><i></i><span>Maior pressão</span></div>';
+  const keep = st.day; st.day = '';
+  const tops = inYear(y).filter((e) => e.d.slice(0, 4) === String(y)).sort((a, b) => b.i - a.i || a.d.localeCompare(b.d)).slice(0, 16);
+  let html = `<section class="pg">${top('Visão do ano')}<div class="pg-row"><h1>${y} <span>em um mapa de calor</span></h1><div class="nums">${numsHTML(s)}</div></div>
+    <div class="pg-body"><div class="year">${MONL.map((_, m) => miniMonth(y, m)).join('')}</div>
+    <div class="tops"><h4>Maiores do ano</h4><ol>${tops.map((e) => `<li><span class="px${hx(e.i / 100)}">${e.i}</span><span>${esc(e.n)}<small>${esc(range(e))} · ${esc(placeOf(e))}</small></span></li>`).join('')}</ol></div></div>
+    <div class="pg-row">${legend}</div>${foot(1)}</section>`;
+  MONL.forEach((name, m) => {
+    const b = bigMonth(y, m, b6(y, m)), n = new Set(); for (let d = `${y}-${pad(m + 1)}-01`; d.slice(5, 7) === pad(m + 1); d = addDays(d, 1)) evOn(d).forEach((e) => n.add(e));
+    html += `<section class="pg">${top(`${y}`)}<div class="pg-row"><h1>${name} <span>${n.size} ${n.size === 1 ? 'evento' : 'eventos'}</span></h1>${legend}</div>${b.longs.length ? `<p class="longs">${esc(longsText(b.longs))}</p>` : ''}<div class="big" style="grid-template-rows:auto repeat(${b.rows},1fr)">${b.html}</div>${foot(m + 2)}</section>`;
+  });
+  st.day = keep;
+  $('print').innerHTML = html;
+}
+// quantos nomes cabem por dia no PDF: meses de 6 semanas têm células mais baixas
+const longsText = (l) => (l.length ? `Ao longo do mês: ${l.map((e) => `${e.n} (${short(e.d)} a ${short(e.d2)})`).join(' · ')}` : '');
+const b6 = (y, m) => (asDate(addDays(monthStart(y, m).start, 35)).getMonth() === m ? 3 : 4);
+
+/* ---------- interação ---------- */
+document.addEventListener('click', (e) => {
+  const y = e.target.closest('#years button'); if (y) { st.year = +y.dataset.y; render(); renderPrint(); return; }
+  const v = e.target.closest('#views button'); if (v) { st.view = v.dataset.v; render(); return; }
+  const m = e.target.closest('.mini h3 button'); if (m) { st.view = 'mes'; st.month = +m.dataset.m; render(); return; }
+  const c = e.target.closest('#year .c, #big .c'); if (c) { const d = c.dataset.d; if (st.view === 'mes' && d.slice(0, 4) == st.year) st.month = asDate(d).getMonth(); openDay(d); return; }
+});
+$('prev').addEventListener('click', () => { if (st.month === 0) { if (!years().includes(st.year - 1)) return; st.year--; st.month = 11; } else st.month--; render(); });
+$('next').addEventListener('click', () => { if (st.month === 11) { if (!years().includes(st.year + 1)) return; st.year++; st.month = 0; } else st.month++; render(); });
+$('sheetClose').addEventListener('click', closeDay);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDay(); });
+$('pdfBtn').addEventListener('click', () => { renderPrint(); print(); });
+$('themeBtn').addEventListener('click', () => { const next = root.dataset.mode === 'light' ? 'dark' : 'light'; if (next === 'light') root.dataset.mode = 'light'; else delete root.dataset.mode; store.set('theme', next); });
+document.addEventListener('mousemove', (e) => {
+  const t = e.target.closest && e.target.closest('[data-tip]'), tip = $('tip');
+  if (!t) { tip.classList.remove('on'); return; }
+  tip.textContent = t.dataset.tip; tip.classList.add('on');
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let l = e.clientX + 16, tp = e.clientY + 16;
+  if (l + w > innerWidth - 10) l = e.clientX - w - 16;
+  if (tp + h > innerHeight - 10) tp = e.clientY - h - 16;
+  tip.style.left = `${Math.max(8, l)}px`; tip.style.top = `${Math.max(8, tp)}px`;
+}, { passive: true });
+
+fetch('data/eventos.json', { cache: 'no-cache' }).then((r) => r.json()).then((j) => {
+  DATA = j; index();
+  const ys = years(), want = +(q.get('ano') || 0);
+  st.year = ys.includes(want) ? want : ys.includes(+TODAY.slice(0, 4) + 1) ? +TODAY.slice(0, 4) + 1 : ys[0];
+  st.month = q.get('mes') ? Math.min(11, Math.max(0, +q.get('mes') - 1)) : 0;
+  render(); renderPrint();
+  document.body.dataset.ready = '1';
+}).catch(() => { $('year').innerHTML = '<p class="empty">Não foi possível ler os eventos.</p>'; });
+</script>
+<template id="markTpl"><span class="brand-mark" aria-hidden="true"><svg class="bm-rays" viewBox="0 0 200 200"><use href="#hs-rays"/></svg><svg viewBox="0 0 200 200"><circle class="bm-ring" cx="100" cy="100" r="30"/><circle class="bm-pupil" cx="100" cy="100" r="9"/></svg></span></template>
+</body>
+</html>
