@@ -83,11 +83,6 @@ html.embed #themeBtn { display: none; }
 @keyframes bm-rays { 0% { opacity: 1; --reach: 72%; } 24% { opacity: .08; --reach: 72%; } 25% { opacity: .08; --reach: 14%; } 32% { opacity: 1; --reach: 14%; } 92%, 100% { opacity: 1; --reach: 72%; } }
 @keyframes bm-ring { 0% { opacity: 1; stroke-dashoffset: 0; } 24% { opacity: .1; stroke-dashoffset: 0; } 25% { opacity: 1; stroke-dashoffset: 1; } 72%, 100% { opacity: 1; stroke-dashoffset: 0; } }
 @keyframes bm-pupil { 0% { opacity: 1; transform: scale(1); } 24% { opacity: .1; transform: scale(.85); } 25% { opacity: 1; transform: scale(0); } 62%, 100% { opacity: 1; transform: scale(1); } }
-/* Revenue ao lado do Hélios: branco no escuro, grafite no claro */
-.rev { display: inline-flex; align-items: center; padding-left: 14px; border-left: 1px solid var(--line-strong); }
-.rev img { display: block; height: 15px; width: auto; }
-.rev .lt, :root[data-mode="light"] .rev .dk { display: none; }
-:root[data-mode="light"] .rev .lt { display: block; }
 /* ---------- abertura: o sol do Hélios se acende ---------- */
 .helios-loader { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; align-content: center;
   background: radial-gradient(ellipse at 50% 46%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 46%), var(--page);
@@ -203,7 +198,6 @@ footer { padding-block: 0 40px; }
 .footer-brand > svg { flex: none; width: 38px; height: 38px; }
 .footer-brand strong { display: block; font-size: 13px; }
 .footer-brand small { color: var(--muted); font-size: 11.5px; }
-.footer-brand .rev { margin-left: auto; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .hl-rays { -webkit-mask-image: none; mask-image: none; opacity: 1; }
@@ -252,8 +246,7 @@ footer { padding-block: 0 40px; }
   .pg .big .more { font-size: 6pt; }
   .tops .av { width: 7mm; height: 7mm; }
   .pg .faces img { width: 4.6mm; height: 4.6mm; margin-right: -1.2mm; box-shadow: 0 0 0 .4mm var(--page); }
-  .pg .footer-rev { display: inline-flex; align-items: center; gap: 4mm; } .pg .footer-rev .rev { padding: 0; border: 0; } .pg .footer-rev img { height: 3mm; }
-  .pg-brand .rev { margin-left: 2mm; padding-left: 3mm; } .pg-brand .rev img { height: 3.4mm; }
+  .pg .footer-rev { display: inline-flex; align-items: center; gap: 4mm; }
   .rv, .calm { animation: none !important; }
   .pg .longs { margin: -2mm 0 0; font-size: 7.5pt; }
   .pg-foot { display: flex; justify-content: space-between; color: var(--faint); font-size: 6.5pt; }
@@ -264,7 +257,7 @@ footer { padding-block: 0 40px; }
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="hs-blue" x1="20" y1="10" x2="180" y2="190" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(--sun-1)"/><stop offset=".45" style="stop-color:var(--sun-2)"/><stop offset=".75" style="stop-color:var(--sun-3)"/><stop offset="1" style="stop-color:var(--sun-4)"/></linearGradient><symbol id="hs-rays" viewBox="0 0 200 200"><path d="M142.0 100.0L192.0 100.0M141.6 105.5L188.4 111.6M140.6 110.9L183.4 122.3M138.8 116.1L177.2 132.0M136.4 121.0L170.1 140.5M133.3 125.6L162.4 147.9M129.7 129.7L154.1 154.1M125.6 133.3L145.4 159.1M121.0 136.4L136.5 163.2M116.1 138.8L127.4 166.2M110.9 140.6L118.3 168.3M105.5 141.6L109.2 169.6M100.0 142.0L100.0 170.0M94.5 141.6L90.8 169.6M89.1 140.6L81.7 168.3M83.9 138.8L72.6 166.2M79.0 136.4L63.5 163.2M74.4 133.3L54.6 159.1M70.3 129.7L45.9 154.1M66.7 125.6L37.6 147.9M63.6 121.0L29.9 140.5M61.2 116.1L22.8 132.0M59.4 110.9L16.6 122.3M58.4 105.5L11.6 111.6M58.0 100.0L8.0 100.0M58.4 94.5L11.6 88.4M59.4 89.1L16.6 77.7M61.2 83.9L22.8 68.0M63.6 79.0L29.9 59.5M66.7 74.4L37.6 52.1M70.3 70.3L45.9 45.9M74.4 66.7L54.6 40.9M79.0 63.6L63.5 36.8M83.9 61.2L72.6 33.8M89.1 59.4L81.7 31.7M94.5 58.4L90.8 30.4M100.0 58.0L100.0 30.0M105.5 58.4L109.2 30.4M110.9 59.4L118.3 31.7M116.1 61.2L127.4 33.8M121.0 63.6L136.5 36.8M125.6 66.7L145.4 40.9M129.7 70.3L154.1 45.9M133.3 74.4L162.4 52.1M136.4 79.0L170.1 59.5M138.8 83.9L177.2 68.0M140.6 89.1L183.4 77.7M141.6 94.5L188.4 88.4" fill="none" stroke="url(#hs-blue)" stroke-width="2.6" stroke-linecap="round"/></symbol><symbol id="hs-core" viewBox="0 0 200 200"><circle cx="100" cy="100" r="30" fill="none" stroke="url(#hs-blue)" stroke-width="3.2"/><circle cx="100" cy="100" r="9" fill="url(#hs-blue)"/></symbol><symbol id="helios-sun" viewBox="0 0 200 200"><use href="#hs-rays"/><use href="#hs-core"/></symbol></defs></svg>
 <div class="helios-loader" id="loader" role="status" aria-label="Carregando o Hélios · Calendário"><div class="hl-mark" aria-hidden="true"><svg class="hl-rays" viewBox="0 0 200 200"><use href="#hs-rays"/></svg><svg viewBox="0 0 200 200"><circle class="hl-ring" cx="100" cy="100" r="30" pathLength="1"/><circle class="hl-pupil" cx="100" cy="100" r="9"/></svg></div><p class="hl-word">HELIOS</p><span class="hl-line" aria-hidden="true"><i></i></span><p class="hl-label">Montando o calendário</p></div>
 <header class="wrap top">
-  <span class="brand" aria-label="Hélios · Calendário de Demanda"><span class="brand-mark" aria-hidden="true"><svg class="bm-rays" viewBox="0 0 200 200"><use href="#hs-rays"/></svg><svg viewBox="0 0 200 200"><circle class="bm-ring" cx="100" cy="100" r="30" pathLength="1"/><circle class="bm-pupil" cx="100" cy="100" r="9"/></svg></span><span class="brand-word">Helios<small>Demanda · Calendário</small></span><span class="rev"><img class="dk" src="marca/revenue-escuro.png" alt="Revenue"><img class="lt" src="marca/revenue-claro.png" alt="Revenue"></span></span>
+  <span class="brand" aria-label="Hélios · Calendário de Demanda"><span class="brand-mark" aria-hidden="true"><svg class="bm-rays" viewBox="0 0 200 200"><use href="#hs-rays"/></svg><svg viewBox="0 0 200 200"><circle class="bm-ring" cx="100" cy="100" r="30" pathLength="1"/><circle class="bm-pupil" cx="100" cy="100" r="9"/></svg></span><span class="brand-word">Helios<small>Demanda · Calendário</small></span></span>
   <div class="acts">
     <div class="seg" id="years" role="group" aria-label="Ano"></div>
     <button type="button" class="btn" id="pdfBtn" title="Imprimir ou salvar em PDF (uma página com o ano e uma por mês)"><svg class="ico" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>PDF</button>
@@ -291,7 +284,7 @@ footer { padding-block: 0 40px; }
   </section>
   <p class="wrap foot" id="foot"></p>
 </main>
-<footer class="wrap"><div class="footer-brand"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#helios-sun"/></svg><div><strong>Hélios · Calendário de Demanda</strong><small id="footNote">Revenue · Grupo JCA</small></div><span class="rev"><img class="dk" src="marca/revenue-escuro.png" alt="Revenue"><img class="lt" src="marca/revenue-claro.png" alt="Revenue"></span></div></footer>
+<footer class="wrap"><div class="footer-brand"><svg viewBox="0 0 200 200" aria-hidden="true"><use href="#helios-sun"/></svg><div><strong>Hélios · Calendário de Demanda</strong><small id="footNote">Revenue · Grupo JCA</small></div></div></footer>
 
 <aside class="sheet" id="sheet" aria-live="polite">
   <div class="cover" id="sheetCover" hidden></div>
@@ -431,8 +424,8 @@ function closeDay() { if (!st.day) return; $('sheet').classList.remove('on'); st
 /* ---------- PDF: ano + 12 meses ---------- */
 function renderPrint() {
   const y = st.year, s = stats(y), mark = $('markTpl').innerHTML;
-  const top = (label) => `<div class="pg-top"><span class="pg-brand">${mark}<span class="brand-word">Helios<small>Demanda · Calendário</small></span>${$('revTpl').innerHTML}</span><p class="eyebrow">${label}</p></div>`;
-  const foot = (p) => `<div class="pg-foot"><span>Pressão de demanda: estimativa editorial pelo porte e pelas datas. Eventos atualizados em ${DATA.atualizado ? short(DATA.atualizado) : '—'}. Revenue · Grupo JCA.</span><span class="footer-rev">${$('revTpl').innerHTML}${p} / 13</span></div>`;
+  const top = (label) => `<div class="pg-top"><span class="pg-brand">${mark}<span class="brand-word">Helios<small>Demanda · Calendário</small></span></span><p class="eyebrow">${label}</p></div>`;
+  const foot = (p) => `<div class="pg-foot"><span>Pressão de demanda: estimativa editorial pelo porte e pelas datas. Eventos atualizados em ${DATA.atualizado ? short(DATA.atualizado) : '—'}. Revenue · Grupo JCA.</span><span class="footer-rev">${p} / 13</span></div>`;
   const legend = '<div class="legend"><span>Menor pressão</span><i></i><span>Maior pressão</span></div>';
   const keep = st.day; st.day = '';
   const tops = inYear(y).filter((e) => e.d.slice(0, 4) === String(y)).sort((a, b) => b.i - a.i || a.d.localeCompare(b.d)).slice(0, 16);
@@ -489,6 +482,5 @@ fetch('data/eventos.json', { cache: 'no-cache' }).then((r) => r.json()).then((j)
 }).catch(() => { $('year').innerHTML = '<p class="empty">Não foi possível ler os eventos.</p>'; }).finally(hideLoader);
 </script>
 <template id="markTpl"><span class="brand-mark" aria-hidden="true"><svg class="bm-rays" viewBox="0 0 200 200"><use href="#hs-rays"/></svg><svg viewBox="0 0 200 200"><circle class="bm-ring" cx="100" cy="100" r="30" pathLength="1"/><circle class="bm-pupil" cx="100" cy="100" r="9"/></svg></span></template>
-<template id="revTpl"><span class="rev"><img class="dk" src="marca/revenue-escuro.png" alt="Revenue"><img class="lt" src="marca/revenue-claro.png" alt="Revenue"></span></template>
 </body>
 </html>
