@@ -4,7 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<script>(function(){var q=location.search,r=document.documentElement;if(/[?&]embed=1/.test(q))r.classList.add("embed");if(/[?&]tema=claro/.test(q))r.dataset.mode="light";else if(!/[?&]tema=escuro/.test(q)){try{if(localStorage.getItem("radar.theme")==="light")r.dataset.mode="light";}catch(e){}}})();</script>
+<script>
+// tema: vale a escolha feita aqui; o tema do HELIOS só manda quando muda
+function temaAtual(app) {
+  var r = document.documentElement, s = null;
+  try {
+    if (app && app !== localStorage.getItem('radar.temaApp')) { localStorage.setItem('radar.temaApp', app); localStorage.removeItem('radar.theme'); }
+    s = localStorage.getItem('radar.theme');
+  } catch (e) {}
+  s = s || (app === 'claro' ? 'light' : 'dark');
+  if (s === 'light') r.dataset.mode = 'light'; else delete r.dataset.mode;
+  if (app) r.dataset.app = app;
+  // tema diferente do HELIOS: o fundo transparente deixaria o texto ilegível
+  r.classList.toggle('opaco', r.classList.contains('embed') && (s === 'light') !== (r.dataset.app === 'claro'));
+}
+if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed');
+temaAtual((location.search.match(/[?&]tema=(claro|escuro)/) || [])[1]);
+</script>
 <meta name="description" content="Hélios · Radar de Demanda: shows, festivais, feriados, provas e jogos que movimentam viagens, com o tempo de cada praça.">
 <meta name="robots" content="noindex">
 <title>Helios · Demanda</title>
@@ -52,6 +68,7 @@ html { scroll-behavior: smooth; background: var(--page); scrollbar-width: thin; 
 body { margin: 0; min-height: 100vh; color: var(--white); font: 15px/1.5 var(--font); letter-spacing: -.005em; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; overflow-x: clip;
   background-color: var(--page); background-image: radial-gradient(ellipse 70rem 30rem at 80% -14rem, var(--halo), transparent 75%); }
 html.embed, html.embed body { background: transparent; }
+html.embed.opaco, html.embed.opaco body { background: var(--page); }
 ::selection { background: var(--accent); color: var(--on-accent); }
 a { color: inherit; }
 button, input, select { font: inherit; color: inherit; }
@@ -138,7 +155,7 @@ button.count:hover b { color: var(--accent); }
 .brand-word { display: inline-flex; align-items: baseline; gap: 9px; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; font-size: 12px; white-space: nowrap; }
 .brand-word small { color: var(--muted); font-weight: 500; letter-spacing: .2em; font-size: 10.5px; }
 .acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-html.embed #lookTheme, html.embed .brand-mark { display: none; }
+html.embed .brand-mark { display: none; }
 .cor-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); }
 .apar { position: fixed; inset: 66px var(--pad) auto auto; width: min(360px, calc(100vw - 24px)); margin: 0; padding: 22px; border: 1px solid var(--line-strong); border-radius: 26px; background: color-mix(in srgb, var(--card-solid) 72%, transparent); backdrop-filter: blur(28px) saturate(150%); -webkit-backdrop-filter: blur(28px) saturate(150%); color: var(--white); box-shadow: var(--glass-shadow); }
 /* abre sem transparência: com ela, os botões de trás apareciam nítidos por um instante */
@@ -2572,8 +2589,7 @@ $('lookHi').addEventListener('click', (e) => { const b = e.target.closest('[data
 $('lookTheme').addEventListener('click', (e) => {
   const next = (e.target.closest('[data-tema]') || {}).dataset?.tema;
   if (!next) return;
-  if (next === 'light') root.dataset.mode = 'light'; else delete root.dataset.mode;
-  store.set('theme', next); applyCor(); paintLook();
+  store.set('theme', next); temaAtual(); applyCor(); paintLook();
   if (sentinel.slides.length) drawSlidePlot(sentinel.slides[sentinel.active], true);
 });
 paintLook();
@@ -2595,7 +2611,7 @@ document.addEventListener('error', (e) => { const img = e.target; if (img.tagNam
 // o HELIOS pode trocar o tema e pedir um dia e uma praça sem recarregar
 addEventListener('message', (e) => {
   const m = e.data || {};
-  if (m.radar === 'tema') { if (m.tema === 'claro') root.dataset.mode = 'light'; else delete root.dataset.mode; applyCor(corAtual(m.cor)); paintLook(); if (sentinel.slides.length) drawSlidePlot(sentinel.slides[sentinel.active], true); return; }
+  if (m.radar === 'tema') { temaAtual(m.tema); applyCor(corAtual(m.cor)); paintLook(); if (sentinel.slides.length) drawSlidePlot(sentinel.slides[sentinel.active], true); return; }
   if (m.radar !== 'dia') return;
   tab = 'agenda';
   if (m.dia) { st.w = 'dia'; st.day = m.dia; st.month = m.dia.slice(0, 7); st.calDay = m.dia; st.mode = 'lista'; }
