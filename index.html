@@ -580,13 +580,15 @@ html:has(.det.on) { overflow: hidden; }
 .wxd.hist { border-style: dashed; }
 .wxnote { margin: 10px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.55; }
 .wxnote b { color: var(--white); font-weight: 600; }
-.wxall { display: grid; gap: 2px 4px; margin-top: 10px; align-items: center; }
-.wxall .h { padding-bottom: 6px; color: var(--muted); font-size: 10px; letter-spacing: .1em; text-align: center; text-transform: uppercase; }
-.wxall .c { padding: 6px 0; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wxall .v { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 12px; }
+.wxall { display: grid; gap: 0; margin-top: 14px; }
+.wxall .h { padding-bottom: 8px; color: var(--muted); font-size: 11px; font-weight: 500; text-align: center; text-transform: capitalize; }
+.wxall .c { display: flex; align-items: center; min-width: 0; padding-right: 8px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 12.5px; line-height: 1.25; }
+.wxall .v { display: grid; align-content: center; justify-items: center; gap: 2px; min-height: 46px; border-top: 1px solid var(--line); font-size: 13px; }
+.wxall .v .t { display: inline-flex; align-items: center; gap: 4px; }
 .wxall .v .wi { width: 14px; height: 14px; }
 .wxall .v b { font-weight: 600; }
-.wxall .v em { color: var(--accent); font-size: 10px; font-style: normal; }
+.wxall .v em { color: var(--muted); font-size: 10.5px; font-style: normal; line-height: 1; white-space: nowrap; }
+.wxall .v em:empty { display: none; }
 .wxall .v.na { color: var(--faint); }
 .tabs { display: flex; gap: 2px; height: 36px; margin-top: 18px; padding: 3px; border: 1px solid var(--line-strong); border-radius: 999px; }
 .tabs button { flex: 1; border: 0; border-radius: 999px; background: none; color: var(--muted); font-size: 12px; transition: background .2s, color .2s; }
@@ -1008,6 +1010,7 @@ function applyCor(hex) {
   const vars = { '--accent': p.accent, '--accent-soft': rgbaHex(p.accent, .13), '--accent-line': rgbaHex(p.accent, .45), '--halo': light ? rgbaHex(p.accent, .075) : 'transparent', '--on-accent': lum > .5 ? '#0a0a0a' : '#ffffff',
     '--sun-1': p.sun[0], '--sun-2': p.sun[1], '--sun-3': p.sun[2], '--sun-4': p.sun[3], '--x-accent': dark.accent, '--x-soft': rgbaHex(dark.accent, .16), '--x-line': rgbaHex(dark.accent, .5), '--x-pale': dark.sun[3] };
   Object.entries(vars).forEach(([k, v]) => (COR ? root.style.setProperty(k, v) : root.style.removeProperty(k)));
+  if (embed && parent !== window) parent.postMessage({ radar: 'cor', cor: dark.accent }, '*'); // o brilho do fundo é do HELIOS
 }
 // a cor escolhida aqui vale até a pessoa trocar a cor no HELIOS
 function corAtual(app) {
@@ -1923,14 +1926,14 @@ function renderCal() {
   const rolling = weeks < 5 && st.month === TODAY.slice(0, 7);
   if (rolling) weeks = 5; // e as próximas entram no lugar
   $('cal').innerHTML = WEEK.map((w) => `<div class="wd">${w}</div>`).join('') + Array.from({ length: weeks * 7 }, (_, k) => {
-    const d = addDays(start, k), evs = calOn(d), top = evs[0], ph = top && top.img && !repeats(top, d) ? top.img.t : '', peak = peakOn(d), r = wxGet(city, d);
+    const d = addDays(start, k), evs = calOn(d), top = evs[0], ph = top && top.img ? top.img.t : '', peak = peakOn(d), r = wxGet(city, d);
     const showWx = r && (d < TODAY || inForecast(d));
     return `<button type="button" class="cell-d rv${ph ? ' has' : ''}${d.slice(0, 7) !== st.month && !rolling ? ' out' : ''}${d < TODAY ? ' past' : ''}${d === TODAY ? ' today' : ''}${d === st.calDay ? ' sel' : ''}" style="--i:${(k % 7) + Math.floor(k / 7)}" data-d="${d}" aria-label="${esc(`${label(d)}, ${plural(evs.length, 'evento', 'eventos')}`)}"${showWx ? ` data-tip="${esc(wxTip(city, d, r))}"` : ''}>${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" decoding="async">` : ''}<span class="top-row"><span class="num">${asDate(d).getDate()}${rolling && d.slice(8) === '01' ? ` ${MON[asDate(d).getMonth()]}` : ''}</span>${showWx ? `<span class="wxm">${wxIcon(r)}<span class="${isHot(r) ? 'hot' : ''}">${tC(r.hi)}</span></span>` : ''}</span>${evs.length > 1 ? `<span class="more">+${evs.length - 1}</span>` : ''}${top ? `<span class="nm">${esc(top.n)}</span><span class="lv${peak >= HI ? ' hi' : ''}" style="--v:${peak}%"></span>` : ''}</button>`;
   }).join('');
   paintCalDay();
   if (start < TODAY) ensureHist([city], start, addDays(start, weeks * 7 - 1));
 }
-// evento longo (feira de um mês) não esconde o show da noite nem repete a foto todo dia
+// evento longo (feira de um mês) não esconde o show da noite
 const repeats = (e, d) => d !== e.d && !(d > e.d && d <= end(e) && diffDays(e.d, end(e)) <= 6);
 const calOn = (d) => { const w = (e) => dayPressure(e, d) - (repeats(e, d) ? 30 : 0); return [...evOn(d)].sort((a, b) => w(b) - w(a)); };
 function paintCalDay() {
@@ -1996,14 +1999,16 @@ function paintDetailWxAll(e) {
   const future = days[0] > addDays(TODAY, WX_DAYS - 1);
   const past = end(e) < TODAY;
   const src = (d) => (future ? lastYear(d) : d);
-  const head = `<div class="wxbox-h"><b>Tempo nas praças</b><span>${future ? `previsão abre em ${label(addDays(days[0], -(WX_DAYS - 1)))} · abaixo, o mesmo período do ano passado` : past ? 'registro histórico' : 'previsão Open-Meteo'}</span></div>`;
-  const cols = `grid-template-columns: minmax(96px, 1.2fr) repeat(${days.length}, minmax(52px, 1fr))`;
+  const title = future ? 'Como foi o tempo no ano passado' : 'Tempo nas praças';
+  const sub = future ? `Mesmos dias, em cada praça. A previsão deste ano abre em ${label(addDays(days[0], -(WX_DAYS - 1)))}.` : `${past ? 'Registro histórico' : 'Previsão Open-Meteo'}: máxima do dia e chuva.`;
+  const head = `<div class="wxbox-h"><b>${title}</b><span>${sub}</span></div>`;
+  const cols = `grid-template-columns: minmax(104px, 1.5fr) repeat(${days.length}, minmax(50px, 1fr))`;
   const hdr = `<span></span>${days.map((d) => `<span class="h">${WEEK[asDate(d).getDay()]} ${asDate(d).getDate()}</span>`).join('')}`;
-  const rows = cities.map((c) => `<span class="c">${esc(c)}</span>${days.map((d) => { const r = wxGet(c, src(d)); return r ? `<span class="v${d === TODAY ? ' now' : ''}" data-tip="${esc(wxTip(c, src(d), r))}">${wxIcon(r)}<b class="${isHot(r) ? 'hot' : ''}">${tC(r.hi)}</b>${rainy(r) ? `<em>${mmF(r.mm)}</em>` : ''}</span>` : '<span class="v na">—</span>'; }).join('')}`).join('');
+  const rows = cities.map((c) => `<span class="c">${esc(c)}</span>${days.map((d) => { const r = wxGet(c, src(d)); return r ? `<span class="v${d === TODAY ? ' now' : ''}" data-tip="${esc(wxTip(c, src(d), r))}"><span class="t">${wxIcon(r)}<b class="${isHot(r) ? 'hot' : ''}">${tC(r.hi)}</b></span><em>${rainy(r) ? `${Math.round(r.mm)} mm` : ''}</em></span>` : '<span class="v na">—</span>'; }).join('')}`).join('');
   const recs = cities.flatMap((c) => days.map((d) => wxGet(c, src(d)))).filter(Boolean);
   const wet = cities.filter((c) => days.some((d) => rainy(wxGet(c, src(d)))));
-  const note = recs.length ? `${wet.length ? `Chuva ${future ? 'no ano passado ' : ''}em <b>${wet.length} de ${cities.length} praças</b>: ${wet.slice(0, 4).map(esc).join(', ')}${wet.length > 4 ? ' e outras' : ''}.` : `<b>Sem chuva relevante</b> ${future ? 'no ano passado ' : ''}nas praças.`} ${hiRange(recs)}.` : 'Lendo o tempo das praças…';
-  box.innerHTML = `${head}<div class="wxall" style="${cols}">${hdr}${rows}</div><p class="wxnote">${note}</p>`;
+  const note = recs.length ? `${wet.length ? `Chuva ${future ? 'no ano passado ' : ''}em <b>${wet.length} de ${cities.length} praças</b>: ${wet.slice(0, 4).map(esc).join(', ')}${wet.length > 4 ? ' e outras' : ''}.` : `<b>Sem chuva relevante</b> ${future ? 'no ano passado ' : ''}nas praças.`} ${cap(hiRange(recs))}.` : 'Lendo o tempo das praças…';
+  box.innerHTML = `${head}<p class="wxnote">${note}</p><div class="wxall" style="${cols}">${hdr}${rows}</div>`;
 }
 function paintDetailWx(e) {
   if (isNationalHoliday(e)) { paintDetailWxAll(e); return; }
