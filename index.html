@@ -1077,7 +1077,8 @@ const periods = (e, city = st.place) => [e, ...schedule(e).filter((item) => !cit
 const overlaps = (e, from, to, city = st.place) => periods(e, city).some((item) => item.d <= to && end(item) >= from);
 const onDay = (e, d, city = st.place) => overlaps(e, d, d, city);
 const dayPressure = (e, d) => Math.max(0, ...periods(e).filter((item) => item.d <= d && end(item) >= d).map((item) => item.i));
-const nextDate = (e, from) => periods(e).filter((item) => end(item) >= from)
+// a data do próprio evento manda; a programação das praças só conta depois que ele passa
+const nextDate = (e, from) => (end(e) >= from ? [e] : periods(e)).filter((item) => end(item) >= from)
   .reduce((first, item) => Math.min(first, asDate(item.d < from ? from : item.d)), Infinity);
 const placeOk = (e) => !st.place || e.p === st.place || e.p === 'Nacional' || e.p === 'Multi';
 const catOk = (e) => !st.cat || e.c === st.cat;
@@ -2056,7 +2057,7 @@ function openDetail(e) {
   const same = EV().filter((x) => x !== e && ok(x) && periods(e).some((item) => overlaps(x, item.d, end(item)))).sort((a, b) => b.i - a.i).slice(0, 10);
   const next = nextDate(e, TODAY);
   const until = Number.isFinite(next) ? diffDays(TODAY, iso(new Date(next))) : 0;
-  const status = onDay(e, TODAY) ? 'Acontecendo agora' : until > 0 ? `Em ${until} ${until === 1 ? 'dia' : 'dias'}` : 'Já passou';
+  const status = until > 0 ? `Em ${until} ${until === 1 ? 'dia' : 'dias'}` : onDay(e, TODAY) ? 'Acontecendo agora' : 'Já passou';
   const cover = e.img;
   const feature = featured(e);
   const photo = (img, name) => `<figure style="background:url('${esc(img.t)}') center / cover"><img src="${esc(img.f)}" ${pos(img)} alt="${esc(name)}">${img.credito ? `<a class="credit" href="${esc(img.pagina || '#')}" target="_blank" rel="noopener">Imagem: ${esc(img.credito)}</a>` : ''}</figure>`;
@@ -2064,7 +2065,7 @@ function openDetail(e) {
   <div class="body">
     <p class="eyebrow">${esc(range(e))} · ${esc(place(e))}</p>
     <h2>${esc(e.n)}</h2>
-    <div class="tags"><span class="tag${onDay(e, TODAY) ? ' now' : ''}">${esc(status)}</span><span class="tag">${esc(catName(e.c))}</span>${e.local ? `<span class="tag">${esc(e.local)}</span>` : ''}</div>
+    <div class="tags"><span class="tag${status === 'Acontecendo agora' ? ' now' : ''}">${esc(status)}</span><span class="tag">${esc(catName(e.c))}</span>${e.local ? `<span class="tag">${esc(e.local)}</span>` : ''}</div>
     <div class="gauge${e.i >= HI ? ' hi' : ''}"><svg viewBox="0 0 92 54"><path class="trk" d="M8 48a38 38 0 0 1 76 0"/><path class="val" d="M8 48a38 38 0 0 1 76 0" pathLength="100"/><text x="46" y="46">${e.i}</text></svg><p><b>Pressão ${level(e.i)}</b>De 0 a 100: público estimado por noite, quanto dele vem de fora e emenda com feriados. Indica prioridade, não previsão de vendas.</p></div>
     <section class="wxbox" id="detWx"></section>
     <div class="tabs" role="tablist"><button type="button" aria-pressed="true" data-t="resumo">Resumo</button><button type="button" aria-pressed="false" data-t="dia">Mesmo período${same.length ? ` · ${same.length}` : ''}</button></div>
